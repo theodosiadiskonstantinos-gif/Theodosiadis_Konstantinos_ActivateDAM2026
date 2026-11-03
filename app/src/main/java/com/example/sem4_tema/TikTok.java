@@ -57,6 +57,14 @@ public class TikTok implements Parcelable {
         dest.writeByte((byte) (isPublic ? 1 : 0));
     }
 
+    public String getCreatorName() {return creatorName;}
+    public String getCategory() {return category;}
+    public boolean isMonetized() {return isMonetized;}
+    public String getTargetAudience() {return targetAudience;}
+    public float getRating() {return rating;}
+    public boolean isPublic() {return isPublic;}
+
+
     @Override
     public String toString() {
         return "TikTok Video:\n" +

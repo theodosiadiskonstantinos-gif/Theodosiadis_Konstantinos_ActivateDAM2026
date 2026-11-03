@@ -21,6 +21,9 @@ public class ActivityNoua extends AppCompatActivity {
     private Button btnSave;
 
     @SuppressLint("MissingInflatedId")
+
+    private int editIndex = -1;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -33,6 +36,24 @@ public class ActivityNoua extends AppCompatActivity {
         cbPublic = findViewById(R.id.cbPublic);
         rbRating = findViewById(R.id.rbRating);
         btnSave = findViewById(R.id.btnSave);
+
+        Intent intent = getIntent();
+        if(intent.hasExtra("EDIT_TIKTOK")){
+            TikTok ediTiTok = intent.getParcelableExtra("EDIT_TIKTOK");
+            editIndex = intent.getIntExtra("EDIT_INDEX", -1);
+
+            if(ediTiTok != null){
+                etCreatorName.setText(ediTiTok.getCreatorName());
+                etCategory.setText(ediTiTok.getCategory());
+                etTargetAudience.setText(ediTiTok.getTargetAudience());
+                cbMonetized.setChecked(ediTiTok.isMonetized());
+                cbPublic.setChecked(ediTiTok.isPublic());
+                rbRating.setRating(ediTiTok.getRating());
+
+                btnSave.setText("Modifică TikTok");
+            }
+        }
+
 
         btnSave.setOnClickListener(v -> {
             String creatorName = etCreatorName.getText().toString().trim();
@@ -51,6 +72,7 @@ public class ActivityNoua extends AppCompatActivity {
 
             Intent resultIntent = new Intent();
             resultIntent.putExtra("NEW_TIKTOK", newTikTok);
+            resultIntent.putExtra("EDIT_TIKTOK", editIndex);
 
             setResult(RESULT_OK, resultIntent);
             finish();

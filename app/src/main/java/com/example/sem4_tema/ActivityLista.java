@@ -4,16 +4,33 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
 import android.widget.ListView;
 import android.widget.Toast;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import java.util.ArrayList;
 
 public class ActivityLista extends AppCompatActivity {
 
     private ArrayList<TikTok> receivedList;
-    private ArrayAdapter<TikTok> adapter;
+    private TikTokAdapter adapter;
+
+    private ActivityResultLauncher<Intent> editLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            result -> {
+                if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                    TikTok updatedTikTok = result.getData().getParcelableExtra("NEW_TIKTOK");
+                    int index = result.getData().getIntExtra("EDIT_INDEX", -1);
+
+                    if (updatedTikTok != null && index != -1) {
+                        receivedList.set(index, updatedTikTok);
+                        adapter.notifyDataSetChanged();
+                        Toast.makeText(this, "Video updated!", Toast.LENGTH_SHORT).show();
+                    }
+                }
+            }
+    );
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -29,14 +46,18 @@ public class ActivityLista extends AppCompatActivity {
             receivedList = new ArrayList<>();
         }
 
-        adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, receivedList);
+        adapter = new TikTokAdapter(this, receivedList);
         lvTikToks.setAdapter(adapter);
 
         lvTikToks.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
                 TikTok selectedItem = receivedList.get(position);
-                Toast.makeText(ActivityLista.this, selectedItem.toString(), Toast.LENGTH_LONG).show();
+
+                Intent editIntent = new Intent(ActivityLista.this, ActivityNoua.class);
+                editIntent.putExtra("EDIT_TIKTOK", selectedItem);
+                editIntent.putExtra("EDIT_INDEX", position);
+                editLauncher.launch(editIntent);
             }
         });
 
@@ -45,7 +66,6 @@ public class ActivityLista extends AppCompatActivity {
             public boolean onItemLongClick(AdapterView<?> parent, View view, int position, long id) {
                 receivedList.remove(position);
                 adapter.notifyDataSetChanged();
-
                 Toast.makeText(ActivityLista.this, "Video deleted!", Toast.LENGTH_SHORT).show();
                 return true;
             }
