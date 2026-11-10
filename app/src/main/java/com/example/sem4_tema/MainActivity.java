@@ -48,5 +48,11 @@ public class MainActivity extends AppCompatActivity {
             intent.putParcelableArrayListExtra("object_list", tiktokList);
             startActivity(intent);
         });
+        Button btnDeschideImagini = findViewById(R.id.btnDeschideImagini);
+        btnDeschideImagini.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, ActivityImagini.class);
+            startActivity(intent);
+        });
+
     }
 }
