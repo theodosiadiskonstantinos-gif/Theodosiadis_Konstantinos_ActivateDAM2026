@@ -46,6 +46,30 @@ public class ActivityLista extends AppCompatActivity {
             receivedList = new ArrayList<>();
         }
 
+        TikTokDao dao = TikTokDatabase.getInstance(getApplicationContext()).tikTokDao();
+
+        receivedList.addAll(dao.getAll());
+
+        if (!receivedList.isEmpty()) {
+            TikTok found = dao.getByCreator(receivedList.get(0).getCreatorName());
+            if (found != null) {
+                Toast.makeText(this, "Found in DB: " + found.getCreatorName(), Toast.LENGTH_SHORT).show();
+                found.setRating(5.0f);
+                dao.update(found);
+            }
+        }
+
+        dao.deleteLowRating(1.0f);
+
+        lvTikToks.setOnItemLongClickListener((parent, view, position, id) -> {
+            TikTok toDelete = receivedList.get(position);
+            dao.delete(toDelete);
+            receivedList.remove(position);
+            adapter.notifyDataSetChanged();
+            Toast.makeText(ActivityLista.this, "Deleted from DB", Toast.LENGTH_SHORT).show();
+            return true;
+        });
+
         adapter = new TikTokAdapter(this, receivedList);
         lvTikToks.setAdapter(adapter);
 

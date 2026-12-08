@@ -2,15 +2,22 @@ package com.example.sem4_tema;
 
 import android.os.Parcel;
 import android.os.Parcelable;
+import androidx.room.Entity;
+import androidx.room.Ignore;
+import androidx.room.PrimaryKey;
 
+@Entity(tableName = "tiktoks")
 public class TikTok implements Parcelable {
+
+    @PrimaryKey(autoGenerate = true)
+    private int id;
+
     private String creatorName;
     private String category;
     private boolean isMonetized;
     private String targetAudience;
     private float rating;
     private boolean isPublic;
-
 
     public TikTok(String creatorName, String category, boolean isMonetized, String targetAudience, float rating, boolean isPublic) {
         this.creatorName = creatorName;
@@ -21,7 +28,9 @@ public class TikTok implements Parcelable {
         this.isPublic = isPublic;
     }
 
+    @Ignore
     protected TikTok(Parcel in) {
+        id = in.readInt();
         creatorName = in.readString();
         category = in.readString();
         isMonetized = in.readByte() != 0;
@@ -49,6 +58,7 @@ public class TikTok implements Parcelable {
 
     @Override
     public void writeToParcel(Parcel dest, int flags) {
+        dest.writeInt(id);
         dest.writeString(creatorName);
         dest.writeString(category);
         dest.writeByte((byte) (isMonetized ? 1 : 0));
@@ -57,13 +67,26 @@ public class TikTok implements Parcelable {
         dest.writeByte((byte) (isPublic ? 1 : 0));
     }
 
-    public String getCreatorName() {return creatorName;}
-    public String getCategory() {return category;}
-    public boolean isMonetized() {return isMonetized;}
-    public String getTargetAudience() {return targetAudience;}
-    public float getRating() {return rating;}
-    public boolean isPublic() {return isPublic;}
+    public int getId() { return id; }
+    public void setId(int id) { this.id = id; }
 
+    public String getCreatorName() { return creatorName; }
+    public void setCreatorName(String creatorName) { this.creatorName = creatorName; }
+
+    public String getCategory() { return category; }
+    public void setCategory(String category) { this.category = category; }
+
+    public boolean isMonetized() { return isMonetized; }
+    public void setMonetized(boolean monetized) { isMonetized = monetized; }
+
+    public String getTargetAudience() { return targetAudience; }
+    public void setTargetAudience(String targetAudience) { this.targetAudience = targetAudience; }
+
+    public float getRating() { return rating; }
+    public void setRating(float rating) { this.rating = rating; }
+
+    public boolean isPublic() { return isPublic; }
+    public void setPublic(boolean aPublic) { isPublic = aPublic; }
 
     @Override
     public String toString() {

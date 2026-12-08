@@ -70,6 +70,10 @@ public class ActivityNoua extends AppCompatActivity {
 
             TikTok newTikTok = new TikTok(creatorName, category, isMonetized, targetAudience, rating, isPublic);
 
+            TikTokDatabase.getInstance(getApplicationContext())
+                    .tikTokDao()
+                    .insert(newTikTok);
+
             Intent resultIntent = new Intent();
             resultIntent.putExtra("NEW_TIKTOK", newTikTok);
             resultIntent.putExtra("EDIT_TIKTOK", editIndex);
